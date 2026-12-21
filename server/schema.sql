@@ -1,8 +1,7 @@
 -- ============================================================================
 -- LOCKIN PostgreSQL Schema (Auto-applied on boot for Render PostgreSQL)
+-- Uses PostgreSQL 13+ built-in gen_random_uuid() (no superuser extensions needed)
 -- ============================================================================
-
-create extension if not exists "pgcrypto";
 
 create or replace function handle_updated_at()
 returns trigger

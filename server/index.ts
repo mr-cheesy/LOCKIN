@@ -4,7 +4,13 @@ import path from 'node:path'
 import express from 'express'
 import cors from 'cors'
 import helmet from 'helmet'
-import { initDatabase, isDatabaseReady } from './db.js'
+import {
+  ensureDatabaseReady,
+  getLastDbError,
+  initDatabase,
+  isDatabaseConfigured,
+  isDatabaseReady,
+} from './db.js'
 import authRoutes from './routes/auth.js'
 import workspaceRoutes from './routes/workspace.js'
 import rankingsRoutes from './routes/rankings.js'
@@ -30,12 +36,25 @@ app.use(
 app.use(express.json({ limit: '4mb' }))
 
 // Health check endpoint (used by Render health checks & frontend backend detection)
-app.get('/api/health', (_req, res) => {
+app.get('/api/health', async (_req, res) => {
+  if (!isDatabaseReady() && isDatabaseConfigured) {
+    await ensureDatabaseReady()
+  }
   res.json({
     ok: true,
     database: isDatabaseReady(),
+    hasDatabaseUrl: isDatabaseConfigured,
+    error: getLastDbError(),
     provider: 'render-postgres',
   })
+})
+
+// Ensure lazy DB recovery on API requests if DB finished provisioning after boot
+app.use('/api', async (req, _res, next) => {
+  if (req.path !== '/health' && !isDatabaseReady() && isDatabaseConfigured) {
+    await ensureDatabaseReady()
+  }
+  next()
 })
 
 app.use('/api/auth', authRoutes)

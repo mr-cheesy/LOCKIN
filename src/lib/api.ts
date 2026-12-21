@@ -1,5 +1,13 @@
-const API_BASE =
-  (import.meta.env.VITE_API_URL as string | undefined)?.trim().replace(/\/$/, '') || ''
+function normalizeApiBase(raw?: string): string {
+  const trimmed = (raw || '').trim().replace(/\/+$/, '')
+  if (!trimmed) return ''
+  if (/^https?:\/\//i.test(trimmed)) return trimmed
+  return `https://${trimmed}`
+}
+
+const API_BASE = normalizeApiBase(
+  import.meta.env.VITE_API_URL as string | undefined,
+)
 
 export const hasExplicitApiUrl = Boolean(API_BASE)
 
