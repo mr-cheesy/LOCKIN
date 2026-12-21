@@ -1,0 +1,168 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  :root,
+  .light {
+    --bg-main: 248 248 247;
+    --bg-secondary: 242 242 240;
+    --bg-card: 255 255 255;
+    --bg-elevated: 236 236 233;
+    --border-subtle: 226 226 222;
+    --border-strong: 204 204 198;
+    --text-primary: 17 17 17;
+    --text-secondary: 92 92 89;
+    --text-muted: 138 138 133;
+
+    --accent: 181 255 102;
+    --accent-fg: 9 9 9;
+    --accent-ink: 61 122 0;
+
+    --danger: 220 38 38;
+    --warning: 217 119 6;
+    --success: 22 163 74;
+
+    color-scheme: light;
+  }
+
+  .dark {
+    --bg-main: 9 9 9;
+    --bg-secondary: 16 16 16;
+    --bg-card: 20 20 20;
+    --bg-elevated: 28 28 28;
+    --border-subtle: 41 41 41;
+    --border-strong: 60 60 60;
+    --text-primary: 245 245 245;
+    --text-secondary: 153 153 153;
+    --text-muted: 102 102 102;
+
+    --accent: 181 255 102;
+    --accent-fg: 9 9 9;
+    --accent-ink: 181 255 102;
+
+    --danger: 248 113 113;
+    --warning: 251 191 36;
+    --success: 181 255 102;
+
+    color-scheme: dark;
+  }
+
+  /* Optional curated accent palettes */
+  [data-accent='lime'].dark {
+    --accent: 181 255 102;
+    --accent-fg: 9 9 9;
+    --accent-ink: 181 255 102;
+  }
+  [data-accent='lime'].light {
+    --accent: 181 255 102;
+    --accent-fg: 9 9 9;
+    --accent-ink: 61 122 0;
+  }
+
+  [data-accent='sky'].dark {
+    --accent: 125 211 252;
+    --accent-fg: 9 9 9;
+    --accent-ink: 125 211 252;
+  }
+  [data-accent='sky'].light {
+    --accent: 125 211 252;
+    --accent-fg: 9 9 9;
+    --accent-ink: 3 105 161;
+  }
+
+  [data-accent='amber'].dark {
+    --accent: 252 211 77;
+    --accent-fg: 9 9 9;
+    --accent-ink: 252 211 77;
+  }
+  [data-accent='amber'].light {
+    --accent: 252 211 77;
+    --accent-fg: 9 9 9;
+    --accent-ink: 180 83 9;
+  }
+
+  [data-accent='coral'].dark {
+    --accent: 253 164 175;
+    --accent-fg: 9 9 9;
+    --accent-ink: 253 164 175;
+  }
+  [data-accent='coral'].light {
+    --accent: 253 164 175;
+    --accent-fg: 9 9 9;
+    --accent-ink: 190 18 60;
+  }
+
+  [data-accent='violet'].dark {
+    --accent: 196 181 253;
+    --accent-fg: 9 9 9;
+    --accent-ink: 196 181 253;
+  }
+  [data-accent='violet'].light {
+    --accent: 196 181 253;
+    --accent-fg: 9 9 9;
+    --accent-ink: 109 40 217;
+  }
+
+  * {
+    @apply border-border;
+  }
+
+  html {
+    scroll-behavior: smooth;
+    font-feature-settings: 'cv02', 'cv03', 'cv04', 'cv11';
+  }
+
+  body {
+    @apply bg-background text-foreground font-sans;
+    overflow-x: hidden;
+  }
+
+  :focus-visible {
+    @apply outline-none ring-2 ring-accent/70 ring-offset-2 ring-offset-background;
+  }
+}
+
+@layer utilities {
+  .tabular-nums {
+    font-variant-numeric: tabular-nums;
+  }
+
+  .surface-card {
+    @apply bg-card border border-border rounded-2xl;
+  }
+
+  .surface-elevated {
+    @apply bg-elevated border border-border rounded-xl;
+  }
+}
+
+/* Custom minimal scrollbars */
+::-webkit-scrollbar {
+  width: 7px;
+  height: 7px;
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+  background: rgb(var(--border-subtle));
+  border-radius: 9999px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: rgb(var(--border-strong));
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
