@@ -1,7 +1,11 @@
 function normalizeApiBase(raw?: string): string {
   const trimmed = (raw || '').trim().replace(/\/+$/, '')
   if (!trimmed) return ''
-  if (/^https?:\/\//i.test(trimmed)) return trimmed
+  if (/^https:\/\//i.test(trimmed)) return trimmed
+  if (/^http:\/\//i.test(trimmed)) {
+    const isLocal = /^http:\/\/(localhost|127\.0\.0\.1)(:|\/|$)/i.test(trimmed)
+    return isLocal ? trimmed : trimmed.replace(/^http:\/\//i, 'https://')
+  }
   return `https://${trimmed}`
 }
 

@@ -18,18 +18,66 @@ import rankingsRoutes from './routes/rankings.js'
 const app = express()
 const port = Number(process.env.PORT || 4000)
 
+function normalizeOrigin(raw: string): string {
+  const trimmed = raw.trim().replace(/\/+$/, '')
+  if (!trimmed) return ''
+  if (trimmed === '*') return '*'
+  if (/^https?:\/\//i.test(trimmed)) return trimmed.toLowerCase()
+  return `https://${trimmed}`.toLowerCase()
+}
+
+const allowedOrigins = (process.env.FRONTEND_URL || '')
+  .split(',')
+  .map(normalizeOrigin)
+  .filter(Boolean)
+
+const corsOptions: cors.CorsOptions = {
+  origin(requestOrigin, callback) {
+    // Allow non-browser requests (health checks, curl, server-to-server)
+    if (!requestOrigin) {
+      callback(null, true)
+      return
+    }
+    if (allowedOrigins.length === 0 || allowedOrigins.includes('*')) {
+      callback(null, true)
+      return
+    }
+    const normalized = normalizeOrigin(requestOrigin)
+    if (allowedOrigins.includes(normalized)) {
+      callback(null, true)
+      return
+    }
+    // Also allow Netlify branch/deploy previews for the same site if configured
+    const isAllowedNetlifyPreview = allowedOrigins.some((allowed) => {
+      if (!allowed.endsWith('.netlify.app')) return false
+      const siteHost = allowed.replace(/^https?:\/\//, '')
+      const reqHost = normalized.replace(/^https?:\/\//, '')
+      return reqHost.endsWith(`--${siteHost}`)
+    })
+    callback(null, isAllowedNetlifyPreview)
+  },
+  credentials: true,
+  methods: ['GET', 'POST', 'PUT', 'PATCH', 'DELETE', 'OPTIONS'],
+  allowedHeaders: ['Content-Type', 'Authorization'],
+  optionsSuccessStatus: 204,
+}
+
+app.use(cors(corsOptions))
+
+// Handle CORS preflight cleanly before security/DB middleware
+app.use((req, res, next) => {
+  if (req.method === 'OPTIONS') {
+    res.sendStatus(204)
+    return
+  }
+  next()
+})
+
 app.use(
   helmet({
     contentSecurityPolicy: false,
     crossOriginResourcePolicy: { policy: 'cross-origin' },
-  }),
-)
-
-const allowedOrigin = process.env.FRONTEND_URL?.trim()
-app.use(
-  cors({
-    origin: allowedOrigin ? allowedOrigin.split(',').map((s) => s.trim()) : true,
-    credentials: true,
+    crossOriginOpenerPolicy: false,
   }),
 )
 
