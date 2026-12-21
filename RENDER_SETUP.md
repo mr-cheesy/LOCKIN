@@ -40,7 +40,7 @@ If you prefer creating services manually in Render Dashboard:
 2. **Create Web Service**:
    - Click **New + → Web Service** and connect your repository.
    - **Runtime**: `Node`
-   - **Build Command**: `npm install && npm run build:all`
+   - **Build Command**: `npm install --include=dev && npm run build:all`
    - **Start Command**: `npm start`
    - **Health Check Path**: `/api/health`
 3. **Environment Variables** (under **Environment** tab):

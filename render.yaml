@@ -12,12 +12,16 @@ services:
     name: lockin
     runtime: node
     plan: free
-    buildCommand: npm install && npm run build:all
+    buildCommand: npm install --include=dev && npm run build:all
     startCommand: npm start
     healthCheckPath: /api/health
     envVars:
       - key: NODE_ENV
         value: production
+      - key: NODE_VERSION
+        value: "22.14.0"
+      - key: NPM_CONFIG_PRODUCTION
+        value: "false"
       - key: DATABASE_URL
         fromDatabase:
           name: lockin-db
