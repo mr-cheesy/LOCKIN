@@ -1,6 +1,8 @@
 const API_BASE =
   (import.meta.env.VITE_API_URL as string | undefined)?.trim().replace(/\/$/, '') || ''
 
+export const hasExplicitApiUrl = Boolean(API_BASE)
+
 export const configuredContactEmail =
   (import.meta.env.VITE_CONTACT_EMAIL as string | undefined)?.trim() || ''
 
@@ -34,7 +36,8 @@ export function apiUrl(path: string): string {
 export async function checkBackendReady(): Promise<boolean> {
   try {
     const controller = new AbortController()
-    const timeout = window.setTimeout(() => controller.abort(), 3500)
+    const timeoutMs = hasExplicitApiUrl ? 45_000 : 3500
+    const timeout = window.setTimeout(() => controller.abort(), timeoutMs)
     const res = await fetch(apiUrl('/api/health'), {
       method: 'GET',
       signal: controller.signal,
@@ -46,6 +49,12 @@ export async function checkBackendReady(): Promise<boolean> {
   } catch {
     return false
   }
+}
+
+/** Pre-warms a sleeping Render Free Tier web service in the background. */
+export function warmBackend(): void {
+  if (!hasExplicitApiUrl) return
+  void fetch(apiUrl('/api/health'), { method: 'GET' }).catch(() => {})
 }
 
 export async function apiFetch<T>(

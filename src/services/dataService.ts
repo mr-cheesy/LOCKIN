@@ -1,4 +1,4 @@
-import { apiFetch, checkBackendReady } from '@/lib/api'
+import { apiFetch, checkBackendReady, hasExplicitApiUrl } from '@/lib/api'
 import {
   loadDemoDatabase,
   saveDemoContactSubmission,
@@ -405,7 +405,7 @@ export const contactService = {
   async submit(
     input: ContactSubmissionInput,
   ): Promise<{ mode: 'server' | 'demo' }> {
-    const backendLive = await checkBackendReady()
+    const backendLive = hasExplicitApiUrl || (await checkBackendReady())
     if (!backendLive) {
       saveDemoContactSubmission({
         name: input.name.trim(),

@@ -9,7 +9,9 @@ import {
   apiFetch,
   checkBackendReady,
   getAuthToken,
+  hasExplicitApiUrl,
   setAuthToken,
+  warmBackend,
 } from '@/lib/api'
 import {
   profileService,
@@ -74,7 +76,9 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   const [profile, setProfile] = useState<Profile | null>(null)
   const [settings, setSettings] = useState<UserSettings | null>(null)
   const [isDemoMode, setIsDemoMode] = useState<boolean>(false)
-  const [isBackendConfigured, setIsBackendConfigured] = useState<boolean>(false)
+  const [isBackendConfigured, setIsBackendConfigured] = useState<boolean>(
+    () => hasExplicitApiUrl,
+  )
   const [loading, setLoading] = useState<boolean>(true)
 
   const applySessionPayload = useCallback(
@@ -99,24 +103,48 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
 
     async function init() {
       try {
-        const backendLive = await checkBackendReady()
-        if (!mounted) return
-        setIsBackendConfigured(backendLive)
-
         const token = getAuthToken()
-        if (backendLive && token) {
-          try {
-            const me = await apiFetch<AuthApiResponse>('/api/auth/me')
-            if (!mounted) return
-            applySessionPayload({
-              user: me.user,
-              profile: me.profile,
-              settings: me.settings,
-              demo: false,
-            })
-            return
-          } catch {
-            setAuthToken(null)
+
+        // If VITE_API_URL is configured (e.g. Netlify -> Render), don't block
+        // public/login screens on Render free-tier cold start; pre-warm in background.
+        if (hasExplicitApiUrl) {
+          setIsBackendConfigured(true)
+          if (token) {
+            try {
+              const me = await apiFetch<AuthApiResponse>('/api/auth/me')
+              if (!mounted) return
+              applySessionPayload({
+                user: me.user,
+                profile: me.profile,
+                settings: me.settings,
+                demo: false,
+              })
+              return
+            } catch {
+              setAuthToken(null)
+            }
+          } else {
+            warmBackend()
+          }
+        } else {
+          const backendLive = await checkBackendReady()
+          if (!mounted) return
+          setIsBackendConfigured(backendLive)
+
+          if (backendLive && token) {
+            try {
+              const me = await apiFetch<AuthApiResponse>('/api/auth/me')
+              if (!mounted) return
+              applySessionPayload({
+                user: me.user,
+                profile: me.profile,
+                settings: me.settings,
+                demo: false,
+              })
+              return
+            } catch {
+              setAuthToken(null)
+            }
           }
         }
 
